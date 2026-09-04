@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/go-acme/lego/v5/e2e/loader"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -50,6 +51,26 @@ func TestChallengeHTTP_Run_profile_changed(t *testing.T) {
 		"--log.level", "debug",
 	)
 	require.NoError(t, err)
+}
+
+func TestChallengeHTTP_Run_renew_non_ascii(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	err := load.RunLego(t.Context(),
+		"--config", filepath.Join("fixtures", "lego_http-non_ascii.yml"),
+		"--log.level", "debug",
+	)
+	require.NoError(t, err)
+
+	// The domain is unchanged, the renewal must be skipped.
+	output, err := load.RunLegoCombinedOutput(t.Context(),
+		"--config", filepath.Join("fixtures", "lego_http-non_ascii.yml"),
+		"--log.level", "debug",
+	)
+	require.NoError(t, err, string(output))
+
+	assert.Contains(t, string(output), "Skip renewal")
+	assert.NotContains(t, string(output), "Changes detected in the certificate configuration.")
 }
 
 func TestChallengeHTTP_Run_file_server(t *testing.T) {

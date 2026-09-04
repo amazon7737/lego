@@ -174,6 +174,38 @@ Ob8VZRzI9neWagqNdwvYkQsEjgfbKbYK7p2CNTUQ
 -----END CERTIFICATE-----
 `
 
+func Test_SanitizeDomains(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		domains  []string
+		expected []string
+	}{
+		{
+			desc:     "ASCII",
+			domains:  []string{"example.com", "*.example.com"},
+			expected: []string{"example.com", "*.example.com"},
+		},
+		{
+			desc:     "non-ASCII",
+			domains:  []string{"légô.example.com", "*.légô.example.com"},
+			expected: []string{"xn--lg-bja9b.example.com", "*.xn--lg-bja9b.example.com"},
+		},
+		{
+			desc:     "punycode",
+			domains:  []string{"xn--lg-bja9b.example.com"},
+			expected: []string{"xn--lg-bja9b.example.com"},
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, test.expected, SanitizeDomains(test.domains))
+		})
+	}
+}
+
 func Test_checkResponse(t *testing.T) {
 	server := tester.MockACMEServer().
 		Route("POST /certificate", servermock.RawStringResponse(certResponseMock)).

@@ -16,6 +16,7 @@ import (
 
 	"github.com/go-acme/lego/v5/acme/api"
 	"github.com/go-acme/lego/v5/certcrypto"
+	"github.com/go-acme/lego/v5/certificate"
 	"github.com/go-acme/lego/v5/cmd/internal/flags"
 	"github.com/go-acme/lego/v5/cmd/internal/hook"
 	"github.com/go-acme/lego/v5/cmd/internal/storage"
@@ -64,6 +65,10 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, dom
 	}
 
 	certDomains := certcrypto.ExtractDomains(cert)
+
+	// The domains of the certificate are always in punycode,
+	// the domains from the flags must be converted before being compared.
+	domains = certificate.SanitizeDomains(domains)
 
 	renewalDomains := slices.Clone(domains)
 	if !p.cmd.Bool(flags.FlgForceCertDomains) {

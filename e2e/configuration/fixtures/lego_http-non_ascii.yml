@@ -1,0 +1,15 @@
+challenges:
+  mychallenge:
+    http:
+      address: ":5009"
+
+certificates:
+  'légô.localhost':
+    challenge: mychallenge
+    domains:
+      - légô.localhost
+
+accounts:
+  foo:
+    server: https://localhost:17000/dir
+    acceptsTermsOfService: true

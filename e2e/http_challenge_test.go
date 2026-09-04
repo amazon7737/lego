@@ -92,6 +92,37 @@ func TestChallengeHTTP_Run_renew_profile_changed(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestChallengeHTTP_Run_renew_Non_ASCII(t *testing.T) {
+	loader.CleanLegoFiles(t.Context())
+
+	err := load.RunLego(t.Context(),
+		"run",
+		"-m", testEmail1,
+		"--accept-tos",
+		"-s", caDirectory,
+		"-d", testDomain4,
+		"--http",
+		"--http.address", ":5002",
+	)
+	require.NoError(t, err)
+
+	// The domain is unchanged, the renewal must be skipped.
+	output, err := load.RunLegoCombinedOutput(t.Context(),
+		"run",
+		"-m", testEmail1,
+		"--accept-tos",
+		"-s", caDirectory,
+		"-d", testDomain4,
+		"--http",
+		"--http.address", ":5002",
+		"--no-random-sleep",
+	)
+	require.NoError(t, err, string(output))
+
+	assert.Contains(t, string(output), "Skip renewal")
+	assert.NotContains(t, string(output), "Changes detected in the certificate configuration.")
+}
+
 func TestChallengeHTTP_Client_Obtain(t *testing.T) {
 	err := os.Setenv("LEGO_CA_CERTIFICATES", "./fixtures/certs/pebble.minica.pem")
 	require.NoError(t, err)
